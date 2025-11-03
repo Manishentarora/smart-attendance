@@ -1,4 +1,5 @@
 Flask
+reportlab
 Werkzeug
 pandas
 opencv-python
