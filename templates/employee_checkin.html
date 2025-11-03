@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Employee Check-In (Login)</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body {
+      background:#fafafa;
+      padding:16px;
+      font-family: system-ui, sans-serif;
+    }
+    .btn-accent {
+      background:#ff6600;
+      color:#fff;
+      border-radius:8px;
+    }
+    .btn-accent:hover {
+      background:#000;
+      color:#fff;
+    }
+    .card {
+      max-width:520px;
+      margin:20px auto;
+      padding:16px;
+      border-radius:10px;
+      box-shadow:0 4px 12px rgba(0,0,0,0.1);
+    }
+    .small-text { font-size:0.9em; color:#555; }
+    video, img {
+      max-width:100%;
+      border-radius:8px;
+      border:1px solid #ccc;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <h5 class="m-0">Welcome, {{ emp.name }}</h5>
+      <a href="{{ url_for('employee_logout') }}" class="btn btn-sm btn-outline-dark">Logout</a>
+    </div>
+
+    <p class="small-text mb-3">
+      Take a live selfie at your workstation or near the office clock.  
+      GPS will be auto-detected. Ensure good lighting.
+    </p>
+
+    <form method="post" action="{{ url_for('employee_checkin') }}" enctype="multipart/form-data" onsubmit="return validateForm();">
+      
+      <!-- Camera Section -->
+      <div class="mb-3">
+        <label class="form-label">Take a Selfie (Live Camera)</label>
+        <div class="text-center">
+          <video id="cameraStream" autoplay playsinline style="display:none;"></video>
+          <canvas id="snapshot" style="display:none;"></canvas>
+          <img id="preview" style="display:none;"/>
+          <input type="file" name="photo" id="photo" style="display:none;" required>
+        </div>
+        <div class="d-flex justify-content-center mt-2 gap-2">
+          <button type="button" class="btn btn-accent" id="startCamBtn">Open Camera</button>
+          <button type="button" class="btn btn-secondary" id="retakeBtn" style="display:none;">Retake</button>
+        </div>
+      </div>
+
+      <!-- Hidden GPS -->
+      <input type="hidden" name="gps_lat" id="gps_lat">
+      <input type="hidden" name="gps_lon" id="gps_lon">
+
+      <!-- Submit -->
+      <div class="d-flex gap-2">
+        <button class="btn btn-accent flex-fill">Submit Check-In</button>
+        <a class="btn btn-secondary flex-fill" href="{{ url_for('checkin') }}">Public Check-In</a>
+      </div>
+
+      <div class="mt-3 text-center small-text text-muted">
+        Your attendance selfie and GPS will be verified against office time and location.
+      </div>
+
+    </form>
+  </div>
+
+  <script>
+    let stream;
+
+    // Auto-fetch GPS
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(function(p){
+        document.getElementById("gps_lat").value = p.coords.latitude;
+        document.getElementById("gps_lon").value = p.coords.longitude;
+      }, function(){
+        alert("⚠️ GPS not detected. Your check-in may be flagged.");
+      }, { enableHighAccuracy:true, timeout:10000 });
+    } else {
+      alert("⚠️ GPS not supported by this device.");
+    }
+
+    // Start Camera
+    document.getElementById("startCamBtn").addEventListener("click", async () => {
+      const video = document.getElementById("cameraStream");
+      const preview = document.getElementById("preview");
+      const retake = document.getElementById("retakeBtn");
+      preview.style.display = "none";
+      retake.style.display = "none";
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } });
+        video.srcObject = stream;
+        video.style.display = "block";
+        document.getElementById("startCamBtn").textContent = "Capturing...";
+        setTimeout(capturePhoto, 3000); // auto capture after 3s
+      } catch (err) {
+        alert("Camera access denied or unavailable.");
+        console.error(err);
+      }
+    });
+
+    // Capture snapshot
+    function capturePhoto() {
+      const video = document.getElementById("cameraStream");
+      const canvas = document.getElementById("snapshot");
+      const preview = document.getElementById("preview");
+      const retake = document.getElementById("retakeBtn");
+      const photoInput = document.getElementById("photo");
+
+      if (!video.srcObject) {
+        alert("Camera not started!");
+        return;
+      }
+
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const ctx = canvas.getContext("2d");
+      ctx.drawImage(video, 0, 0);
+
+      canvas.toBlob((blob) => {
+        const file = new File([blob], "selfie.jpg", { type: "image/jpeg" });
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        photoInput.files = dt.files;
+
+        preview.src = URL.createObjectURL(blob);
+        preview.style.display = "block";
+        video.style.display = "none";
+        document.getElementById("startCamBtn").textContent = "Open Camera";
+        retake.style.display = "inline-block";
+        stream.getTracks().forEach(track => track.stop());
+      }, "image/jpeg", 0.9);
+    }
+
+    // Retake photo
+    document.getElementById("retakeBtn").addEventListener("click", () => {
+      document.getElementById("preview").style.display = "none";
+      document.getElementById("startCamBtn").click();
+    });
+
+    // Validate before submission
+    function validateForm(){
+      if(!document.getElementById("photo").files.length){
+        alert("Please capture a selfie first.");
+        return false;
+      }
+      const gps = document.getElementById("gps_lat").value;
+      if(!gps){
+        return confirm("⚠️ GPS not captured. Submission will be flagged. Continue?");
+      }
+      return true;
+    }
+  </script>
+
+</body>
+</html>

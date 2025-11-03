@@ -1,0 +1,7 @@
+Flask
+Werkzeug
+pandas
+opencv-python
+numpy
+Pillow
+gunicorn

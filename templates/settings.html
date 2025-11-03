@@ -1,0 +1,54 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="card" style="max-width:700px;margin:auto">
+  <h4 class="mb-3">Office Settings</h4>
+
+  <form method="post" action="{{ url_for('admin_settings') }}">
+    <div class="row g-3">
+
+      <div class="col-md-6">
+        <label class="form-label">Office Latitude</label>
+        <input type="text" name="office_lat" class="form-control" value="{{ settings.office_lat or '' }}" required>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Office Longitude</label>
+        <input type="text" name="office_lon" class="form-control" value="{{ settings.office_lon or '' }}" required>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Allowed Radius (meters)</label>
+        <input type="number" name="office_radius_m" class="form-control" value="{{ settings.office_radius_m or 100 }}" required>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Office Start Time</label>
+        <input type="time" name="office_start_time" class="form-control" value="{{ settings.office_start_time or '09:00' }}" required>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Buffer (minutes)</label>
+        <input type="number" name="buffer_minutes" class="form-control" value="{{ settings.buffer_minutes or 10 }}" required>
+      </div>
+
+      <div class="col-md-6">
+        <label class="form-label">Season</label>
+        <select name="season" class="form-select">
+          <option value="summer" {% if settings.season == 'summer' %}selected{% endif %}>Summer</option>
+          <option value="winter" {% if settings.season == 'winter' %}selected{% endif %}>Winter</option>
+        </select>
+      </div>
+
+      <div class="col-12">
+        <label class="form-label">Holidays (comma-separated YYYY-MM-DD)</label>
+        <textarea name="holidays" class="form-control" rows="2">{{ settings.holidays or '' }}</textarea>
+      </div>
+    </div>
+
+    <div class="mt-4 d-flex justify-content-between">
+      <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+      <button class="btn btn-accent">Save Settings</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

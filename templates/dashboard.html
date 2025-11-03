@@ -1,0 +1,27 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="text-center mb-4">
+  <h3 class="text-dark">Admin Dashboard</h3>
+</div>
+
+<div class="row text-center">
+  <div class="col-md-6 mb-3">
+    <div class="card p-3">
+      <h4>Total Employees</h4>
+      <h2>{{ emp_total }}</h2>
+    </div>
+  </div>
+  <div class="col-md-6 mb-3">
+    <div class="card p-3">
+      <h4>Today's Check-Ins</h4>
+      <h2>{{ today_att }}</h2>
+    </div>
+  </div>
+</div>
+
+<div class="text-center mt-4">
+  <a href="{{ url_for('admin_reports') }}" class="btn btn-accent">View Reports</a>
+  <a href="{{ url_for('admin_logout') }}" class="btn btn-dark">Logout</a>
+</div>
+{% endblock %}
+

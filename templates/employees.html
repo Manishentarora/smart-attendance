@@ -1,0 +1,27 @@
+{% extends "layout.html" %}
+{% block content %}
+<div class="card">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h5>Employees</h5>
+    <a class="btn btn-accent" href="{{ url_for('admin_add_employee') }}">Add Employee</a>
+  </div>
+  <table class="table">
+    <thead><tr><th>Emp ID</th><th>Name</th><th>Dept</th><th>Login?</th><th>Actions</th></tr></thead>
+    <tbody>
+      {% for e in employees %}
+      <tr>
+        <td>{{ e.emp_id }}</td>
+        <td>{{ e.name }}</td>
+        <td>{{ e.department or '-' }}</td>
+        <td>{{ 'Yes' if e.requires_login else 'No' }}</td>
+        <td>
+          <form method="post" action="{{ url_for('admin_delete_employee', emp_pk=e.id) }}" style="display:inline" onsubmit="return confirm('Delete employee?');">
+            <button class="btn btn-sm btn-danger">Delete</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
